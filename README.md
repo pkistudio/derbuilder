@@ -4,7 +4,7 @@ DER Builder is a local-only browser application and reusable TypeScript API
 for creating deterministic DER documents from a supported ASN.1 definition and
 Instance JSON.
 
-Current version: 0.1.0
+Current version: 0.1.1
 
 Definitions, input values, diagnostics, and generated DER stay in the browser.
 The application does not retrieve schemas, OID data, or other resources. The

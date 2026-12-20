@@ -1,6 +1,6 @@
 {
   "name": "@pkistudio/derbuilder",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Browser-first ASN.1 instance builder for creating and inspecting DER data.",
   "type": "module",
   "main": "./dist/core.js",

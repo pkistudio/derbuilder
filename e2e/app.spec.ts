@@ -1,5 +1,7 @@
+import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 
+const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { version: string };
 const pageErrors = new WeakMap<Page, string[]>();
 
 const personDefinition = `Example DEFINITIONS ::= BEGIN
@@ -34,7 +36,7 @@ test('starts with the DER Builder identity and makes every primary pane availabl
   await expect(page.getByRole('region', { name: 'API call log' })).toBeVisible();
 
   await page.getByLabel('Application toolbar').getByRole('button', { name: 'About' }).click();
-  await expect(page.getByRole('dialog')).toContainText('Version 0.1.0');
+  await expect(page.getByRole('dialog').getByText(`Version ${version}`, { exact: true })).toBeVisible();
   await expect(page.getByRole('dialog')).toContainText('inspect successful output in DerEditor');
   await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
 });
