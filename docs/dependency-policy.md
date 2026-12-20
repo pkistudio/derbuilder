@@ -11,7 +11,7 @@ The project must not:
 - import DerEditor internal `app`, `static`, `docs`, or `manuals` paths;
 - copy DerEditor source or assets into this repository;
 - use Git dependencies, submodules, workspace links, or CI checkouts of another
-  PkiStudio repository;
+  PkiStudio product repository;
 - depend on PkiStudioJS or the legacy builder package; or
 - fetch OID tables, schemas, samples, or viewer code at runtime.
 
@@ -41,3 +41,9 @@ Policy tests inspect package metadata, the lockfile, imports, network APIs,
 Content Security Policy, controlled exports, documentation language, and
 workflow coupling. GitHub Pages additionally scans built entry files before
 deployment.
+
+## Distribution tooling
+
+The release workflow uses commit-pinned tooling from `pkistudio/managedrules`
+after product validation. It packages only the tested site and offline
+instructions. No other product checkout is needed for the build or tests.

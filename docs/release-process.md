@@ -1,8 +1,7 @@
 # Release Process
 
 DER Builder uses stable `X.Y.Z` versions without a `v` prefix. A GitHub Release
-contains the already reviewed and deployed `main` commit; the release workflow
-does not commit version changes.
+uses the reviewed `main` commit with all version changes already present.
 
 ## Prepare version metadata
 
@@ -25,25 +24,48 @@ does not commit version changes.
 from the latest release. It rejects prefixes, prerelease forms, and versions
 that are not newer.
 
-## Create the GitHub Release
+## Automatic publication
 
-Run the **Release** workflow from GitHub Actions. Supply the exact pre-merged
-version or choose an increment and enter `RELEASE` as confirmation. The workflow
-checks out the default branch, requires a successful Pages deployment for that
-commit, verifies that the tag and release do not exist, runs package checks,
-and confirms that applying the selected version creates no diff.
+**Pages and GitHub Release** (`pages.yml`) handles the complete sequence.
 
-It then creates and pushes an annotated `X.Y.Z` tag and a version-only GitHub
-Release. If version application produces changes, stop and merge the version
-metadata first.
+| Event | Result |
+| --- | --- |
+| Pull request to `main` | Validate the site and inspect the `pki-downloads-*` artifact. No publication. |
+| Push to `main` with the same version | Deploy and verify Pages only. |
+| Push to `main` with a higher stable version | Verify Pages, publish the GitHub Release and check the public downloads. |
+| Manual run of `pages.yml` on `main` | Redeploy and verify Pages only. |
 
-## Publish to npm
+The build checks version markers against `package.json`. The workflow compares
+that version with the version at the commit before the push. It rejects a
+decrease. Keep the version unchanged for maintenance that needs no release.
 
-After the GitHub Release is visible, follow
-[npm publishing](npm-publishing.md). GitHub Release creation and npm publication
-are separate, manually authorized operations.
+The [shared workflow](https://github.com/pkistudio/managedrules/blob/main/docs/pages-release.md)
+checks the current `main` tip before deployment and publication. It compares
+the root URL and every public file with the tested build for the exact merged
+commit in the `github-pages` environment. A mismatch blocks publication.
+
+The Git tag and release title are the bare `X.Y.Z` version. The release includes
+generated notes, a link to Pages, `DER-Builder-offline.zip` and `SHA256SUMS.txt`.
+The ZIP preserves the site layout and includes a checksum manifest and
+`README-offline.txt`. Extract it and follow the local server instructions.
+The workflow checks the draft assets before publishing and downloads them again
+to verify their bytes. npm publication remains a separate operation.
 
 ## Recovery
 
-Never move or reuse a published tag. If a release contains an error, fix it on
-`main` and publish a new patch version. npm versions are immutable.
+After correcting a failure, rerun failed jobs while the same commit is current.
+If a later push superseded a version increase, check the new tip before retrying.
+Use **Actions → Release → Run workflow** (`release.yml`) on `main` with the
+exact committed `version` and confirmation `RELEASE`. With no explicit version,
+`increment` selects `patch`, `minor` or `major` from the latest stable release.
+The result must equal the committed version. Recovery uses the same build,
+Pages verification and publication jobs.
+
+A matching draft can resume missing uploads. A matching published release is
+verified without edits. Conflicting tags, drafts, commits or assets stop the
+run. Never move a published tag. Correct a published build with a new version.
+
+## Publish to npm
+
+After the release and downloads are verified, follow the separate
+[npm publishing procedure](npm-publishing.md). npm versions are immutable.

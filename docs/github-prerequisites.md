@@ -9,6 +9,15 @@
 - Keep Actions and reusable workflows restricted to trusted sources according
   to the organization policy.
 
+Allow the GitHub-owned actions used by the workflows and the commit-pinned
+`pkistudio/managedrules/actions/stage-pages` action and
+`pkistudio/managedrules/.github/workflows/pages-release.yml` workflow.
+Update both pins together after review. A PR can only build and package.
+The deployment job needs `contents: read`, `pages: write` and `id-token: write`.
+Only the release job uses `contents: write` to publish the tag and release.
+The automatic path uses the job's scoped token and needs no personal access
+token. The separate npm workflow uses OIDC for Trusted Publishing.
+
 ## Branch rules
 
 Protect `main` with pull requests and required status checks. Require the CI
@@ -19,7 +28,7 @@ the same reviewed path for version metadata changes.
 ## Pages environment
 
 The `github-pages` environment is used by GitHub's deployment action. Its URL
-is the DER Builder Pages site. The workflow needs only `contents: read`,
+is the DER Builder Pages site. The deployment job needs `contents: read`,
 `pages: write`, and `id-token: write`.
 
 ## npm environment
@@ -35,6 +44,6 @@ long-lived token.
 
 ## Manual workflow access
 
-Limit Release and npm workflow dispatch to trusted maintainers. Both workflows
+Limit release recovery and npm workflow dispatch to trusted maintainers. Both workflows
 require typed confirmation values and validate package identity, versions, and
 release state; GitHub permissions remain the final authorization boundary.
