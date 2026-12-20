@@ -1,35 +1,68 @@
 # npm Publishing
 
-The package is published as `@pkistudio/derbuilder` with public access. Only an
-existing, published, stable GitHub Release can be published.
+The existing public package `@pkistudio/derbuilder` uses
+[Trusted Publishing](https://docs.npmjs.com/trusted-publishers/) through GitHub
+Actions. Review the package settings as an npm maintainer before the next
+version increase.
 
-## Normal trusted publication
+| Trusted publisher setting | Value |
+| --- | --- |
+| Provider | GitHub Actions |
+| Organization or user | `pkistudio` |
+| Repository | `derbuilder` |
+| Workflow filename | `npm-publish.yml` |
+| Environment name | `npm` |
+| Allowed action | `npm publish` |
 
-1. Confirm that the release tag uses `X.Y.Z` and matches all repository version
-   markers.
-2. Run the **Publish to npm** workflow.
-3. Choose `trusted`, optionally enter the existing version, and type
-   `NPM_RELEASE`.
+In GitHub, open **Settings → Environments → npm → Deployment branches and
+tags**. Select **Selected branches and tags** and add only the **Branch**
+`main`. Leave tag rules empty. Keep the environment free of manual gates for
+unattended delivery. Both automatic and recovery jobs run from `main`.
 
-The workflow resolves the GitHub Release, checks out its tag, installs Node.js
-24 and an OIDC-capable npm CLI, verifies package identity and version, rejects
-an already published version, runs the full package checks, and calls
-`npm publish --access public`. It polls registry metadata to confirm completion.
+Use a GitHub-hosted runner and OIDC. No npm secret is required. Revoke obsolete
+bootstrap credentials after confirming the trusted publisher. When adding a
+new publisher, check npm's activation deadline and make the first authorized
+publication within that window. npm automatically generates provenance for
+eligible public repositories. For a private repository, provenance is not generated.
 
-## First-publication bootstrap
+## Automatic publication
 
-Trusted Publishing configuration may require the scoped package to exist. For
-the first release only:
+Merge the reviewed, synchronized `X.Y.Z` increase into `main`. The product's
+`npm-publish.yml` calls `pages.yml`. The read-only build tests and packs the
+product once for delivery, retaining the tarball as `npm-package-*`. Pull
+requests only validate artifacts. An unchanged version updates Pages only.
 
-1. Create a short-lived npm automation token with the minimum required scope.
-2. Store it as `NPM_TOKEN` in the protected `npm` GitHub environment.
-3. Run the workflow with `token-bootstrap`.
-4. Configure npm Trusted Publishing for this repository, workflow, and
-   environment.
-5. Remove `NPM_TOKEN` and use `trusted` for every later release.
+After verifying Pages, the release tag and the public downloads, the same run
+starts a separate job in the `npm` environment. This job verifies the exact
+release commit, package name, version, repository and SHA-512. It publishes
+the staged tarball with lifecycle scripts disabled and compares the public
+package download, registry integrity and `latest` tag with the tested build.
+See the [shared actions](https://github.com/pkistudio/managedrules/blob/main/docs/npm-release.md).
 
-Do not place tokens in repository secrets, source files, package configuration,
-logs, or local commits.
+## npm-only recovery
+
+A failed npm job leaves the existing Pages deployment and GitHub Release
+intact. Correct the cause and retry failed jobs while the artifact is available
+(seven days). For an existing, stable GitHub Release, an authorized maintainer
+can instead choose **Actions → Pages, GitHub Release and npm → Run workflow**
+on `main`. Enter the bare version (or leave blank for the latest release),
+select `trusted` and type `NPM_RELEASE` exactly.
+
+```sh
+gh workflow run npm-publish.yml --repo pkistudio/derbuilder --ref main \
+  -f version=X.Y.Z -f authentication=trusted -f confirmation=NPM_RELEASE
+```
+
+Replace `X.Y.Z` with the published tag. Recovery verifies and rebuilds that
+tag in a read-only job before the privileged job runs. It does not change
+Pages, tags or GitHub Releases. A matching version already at `latest` is
+verified without a second upload. A conflicting tarball, a newer published
+version or an unexpected dist-tag requires investigation. Never overwrite an
+existing version. Check the workflow summary and verify the public metadata.
+
+```sh
+npm view @pkistudio/derbuilder@latest version dist.integrity --registry=https://registry.npmjs.org/
+```
 
 ## Package contents
 

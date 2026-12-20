@@ -17,7 +17,7 @@ No server, secret, or runtime configuration is required for the application.
 
 ## Automatic deployment
 
-`.github/workflows/pages.yml` validates pull requests without deploying. A push
+`npm-publish.yml` calls `pages.yml` to validate pull requests without deploying. A push
 to `main` or a manual Pages run on `main` follows these steps.
 
 1. installs the exact lockfile with Node.js 24;
@@ -31,8 +31,8 @@ to `main` or a manual Pages run on `main` follows these steps.
    retained build artifact.
 
 Deployments are serialized. A stale commit cannot replace the current site.
-When the version increases, the same run publishes the GitHub Release after
-verification. See the [release process](release-process.md).
+On a version increase, the same run then publishes the GitHub Release,
+verifies public downloads and publishes the tested npm package. See the [release process](release-process.md).
 
 ## Local production check
 

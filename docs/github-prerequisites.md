@@ -9,14 +9,13 @@
 - Keep Actions and reusable workflows restricted to trusted sources according
   to the organization policy.
 
-Allow the GitHub-owned actions used by the workflows and the commit-pinned
-`pkistudio/managedrules/actions/stage-pages` action and
-`pkistudio/managedrules/.github/workflows/pages-release.yml` workflow.
-Update both pins together after review. A PR can only build and package.
-The deployment job needs `contents: read`, `pages: write` and `id-token: write`.
-Only the release job uses `contents: write` to publish the tag and release.
-The automatic path uses the job's scoped token and needs no personal access
-token. The separate npm workflow uses OIDC for Trusted Publishing.
+Allow the GitHub-owned actions and the commit-pinned `pkistudio/managedrules`
+workflow `.github/workflows/pages-release.yml` and actions `stage-pages`,
+`stage-npm` and `publish-npm`. Review and update all pins together.
+Pull requests can only validate and package. The Pages job uses `pages: write`
+and OIDC. Only the GitHub Release job uses `contents: write`. The npm job has
+`contents: read` and `id-token: write`, runs in the `npm` environment, and
+uses Trusted Publishing. The automatic path needs no personal access token.
 
 ## Branch rules
 
@@ -33,14 +32,9 @@ is the DER Builder Pages site. The deployment job needs `contents: read`,
 
 ## npm environment
 
-Create an `npm` environment for `.github/workflows/npm-publish.yml`. Configure
-npm Trusted Publishing for repository `pkistudio/derbuilder`, workflow
-`npm-publish.yml`, and environment `npm` after the package exists.
-
-The first publication may use an environment secret named `NPM_TOKEN` with the
-workflow's explicit `token-bootstrap` option. Remove the secret after Trusted
-Publishing is configured. Routine publication must use OIDC and must not use a
-long-lived token.
+Limit the `npm` environment to the branch `main` with no tag rules or manual
+gates. Configure the existing package's [Trusted Publisher](npm-publishing.md)
+for `pkistudio/derbuilder`, `npm-publish.yml` and environment `npm`.
 
 ## Manual workflow access
 
