@@ -17,7 +17,8 @@ No server, secret, or runtime configuration is required for the application.
 
 ## Automatic deployment
 
-`.github/workflows/pages.yml` runs on pushes to `main` and manual dispatch. It:
+`.github/workflows/pages.yml` validates pull requests without deploying. A push
+to `main` or a manual Pages run on `main` follows these steps.
 
 1. installs the exact lockfile with Node.js 24;
 2. audits dependencies;
@@ -29,9 +30,9 @@ No server, secret, or runtime configuration is required for the application.
 8. downloads every published file and compares it byte-for-byte with the
    retained build artifact.
 
-Only the default branch can reach the deployment job. Concurrency group
-`derbuilder-github-pages` cancels an older in-progress deployment when a newer
-commit is ready.
+Deployments are serialized. A stale commit cannot replace the current site.
+When the version increases, the same run publishes the GitHub Release after
+verification. See the [release process](release-process.md).
 
 ## Local production check
 
@@ -50,5 +51,5 @@ no external requests.
 
 Do not create a release if Pages did not successfully deploy the exact `main`
 commit. Fix the failing validation or deployment in a pull request and allow a
-new deployment to finish. The release workflow independently checks for a
-successful `github-pages` deployment attached to the release commit.
+new deployment to finish. See the
+[recovery instructions](release-process.md#recovery) for an interrupted run.

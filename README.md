@@ -31,8 +31,9 @@ npm install @pkistudio/derbuilder
 
 The only runtime dependency on another PkiStudio package is the published,
 exactly pinned `@pkistudio/dereditor` npm package. DER Builder does not consume
-source, assets, workflows, branches, or unpublished APIs from any other
-PkiStudio repository.
+source, assets, branches or unpublished APIs from another product repository.
+The [distribution workflow](docs/deployment.md) uses pinned PKI Studio tooling
+to verify Pages and publish a GitHub Release on version increases.
 
 ## Core API
 
