@@ -26,14 +26,16 @@ that are not newer.
 
 ## Automatic publication
 
-**Pages and GitHub Release** (`pages.yml`) handles the complete sequence.
+**Pages, GitHub Release and npm** (`npm-publish.yml`) calls `pages.yml` and
+continues to npm after successful verification.
 
 | Event | Result |
 | --- | --- |
-| Pull request to `main` | Validate the site and inspect the `pki-downloads-*` artifact. No publication. |
+| Pull request to `main` | Validate the site and inspect `pki-downloads-*` and `npm-package-*`. No publication. |
 | Push to `main` with the same version | Deploy and verify Pages only. |
-| Push to `main` with a higher stable version | Verify Pages, publish the GitHub Release and check the public downloads. |
+| Push to `main` with a higher stable version | Verify Pages, publish and verify the GitHub Release, then publish and verify npm. |
 | Manual run of `pages.yml` on `main` | Redeploy and verify Pages only. |
+| Manual run of `npm-publish.yml` on `main` | Confirm `NPM_RELEASE` for npm-only recovery of an existing release. |
 
 The build checks version markers against `package.json`. The workflow compares
 that version with the version at the commit before the push. It rejects a
@@ -49,7 +51,8 @@ generated notes, a link to Pages, `DER-Builder-offline.zip` and `SHA256SUMS.txt`
 The ZIP preserves the site layout and includes a checksum manifest and
 `README-offline.txt`. Extract it and follow the local server instructions.
 The workflow checks the draft assets before publishing and downloads them again
-to verify their bytes. npm publication remains a separate operation.
+to verify their bytes. Only then can the npm job publish the staged tarball.
+It checks the registry integrity, public download and `latest` tag.
 
 ## Recovery
 
@@ -65,7 +68,9 @@ A matching draft can resume missing uploads. A matching published release is
 verified without edits. Conflicting tags, drafts, commits or assets stop the
 run. Never move a published tag. Correct a published build with a new version.
 
-## Publish to npm
+## npm publication
 
-After the release and downloads are verified, follow the separate
-[npm publishing procedure](npm-publishing.md). npm versions are immutable.
+The same run publishes the tested tarball using Trusted Publishing. No
+additional dispatch is needed on the normal path. A manual `release.yml` run
+recovers Pages and the GitHub Release only. Check the existing release and
+follow the [npm recovery procedure](npm-publishing.md) if needed.
